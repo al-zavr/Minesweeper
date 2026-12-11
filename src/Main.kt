@@ -1,5 +1,11 @@
 import kotlin.random.Random
 
+/*
+Подсчет количества мин вокруг свободной клетки
+Заполнение поля минами
+Вывод матрицы
+ */
+
 fun countSweeper(x: Int, y: Int, matrix: Array<IntArray>) {
     if (matrix[x][y] == -1) { return }
 
@@ -32,7 +38,12 @@ fun fillField(matrix: Array<IntArray>, n: Int) {
 
         matrix[x][y] = -1
         count--
-        countSweeper(x, y, matrix.lastIndex)
+    }
+
+    for (i in 0..matrix.lastIndex) {
+        for (j in 0..matrix.lastIndex) {
+            countSweeper(i, j, matrix)
+        }
     }
 }
 
@@ -45,26 +56,49 @@ fun matrixPrint(matrix: Array<CharArray>) {
     }
 }
 
-fun main() {
-    while (true) {
-        var isFirst = true
-        print("Inter size: ")
-        val size = readln().toInt()
-        print("Inter count sweeper: ")
-        var n = readln().toInt()
+fun isWin(size: Int, n: Int, openCell: Int): Boolean {
+    return (openCell == (size * size) - n)
+}
 
-        if (size <= 0 && n <= 0 && n > (size * size)) {
+fun main() {
+    var isPlay = false
+    var openCell = 0
+    var n = 0
+    var size = 0
+    var matrixPlayer = Array(size) { CharArray(size) {'-'} }
+    var matrixField = Array(size) { IntArray(size) {0} }
+
+    while(true) {
+        print("Inter size: ")
+        size = readln().toInt()
+        print("Inter count sweeper: ")
+        n = readln().toInt()
+
+        if (size <= 0 || n <= 0 || n >= (size * size)) {
             continue
         }
 
-        val matrixPlayer = Array(size) { CharArray(size) {'-'} }
-        val matrixField = Array(size) { IntArray(size) {0} }
+        matrixPlayer = Array(size) { CharArray(size) {'-'} }
+        matrixField = Array(size) { IntArray(size) {0} }
 
-        if (isFirst) {
-            fillField(matrixField, n)
-            isFirst = false
+        break
+    }
+
+    fillField(matrixField, n)
+
+    while (!isPlay) {
+        print("Введите строку: ")
+        val x = readln().toInt()
+        print("Введите столбец: ")
+        val y = readln().toInt()
+
+        if (x !in 0..size-1 || y !in 0..size-1) {
+            continue
         }
 
-
+        if (isWin(size, n, openCell)) {
+            isPlay = true
+            println("Поздравляем, вы победили")
+        }
     }
 }
