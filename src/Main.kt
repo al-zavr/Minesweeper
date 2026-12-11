@@ -7,7 +7,9 @@ import kotlin.random.Random
  */
 
 fun countSweeper(x: Int, y: Int, matrix: Array<IntArray>) {
-    if (matrix[x][y] == -1) { return }
+    if (matrix[x][y] == -1) {
+        return
+    }
 
     val z = matrix.lastIndex
     var count = 0
@@ -61,10 +63,11 @@ fun matrixPrint(matrix: Array<IntArray>) {
         for (j in 0..matrix.lastIndex) {
             if (matrix[i][j] == -1) {
                 print("* ")
+            } else {
+                print("${matrix[i][j]} ")
             }
-
-            print("${matrix[i][j]} ")
         }
+        println()
     }
 }
 
@@ -77,26 +80,31 @@ fun main() {
     var openCell = 0
     var n = 0
     var size = 0
-    var matrixPlayer = Array(size) { CharArray(size) {'-'} }
-    var matrixField = Array(size) { IntArray(size) {0} }
+    var matrixPlayer = Array(size) { CharArray(size) { '-' } }
+    var matrixField = Array(size) { IntArray(size) { 0 } }
 
-    while(true) {
+    while (true) {
         print("Введите размер ")
-        size = readln().toInt()
+        var inputSize = readln().toIntOrNull()
         print("Введите количество мин: ")
-        n = readln().toInt()
+        var inputN = readln().toIntOrNull()
 
-        if (size <= 0 || n <= 0 || n >= (size * size)) {
+        if (inputSize == null || inputN == null || inputSize <= 0 || inputN <= 0 || inputN >= (inputSize * inputSize)) {
             continue
         }
 
-        matrixPlayer = Array(size) { CharArray(size) {'-'} }
-        matrixField = Array(size) { IntArray(size) {0} }
+        size = inputSize
+        n = inputN
+
+        matrixPlayer = Array(size) { CharArray(size) { '-' } }
+        matrixField = Array(size) { IntArray(size) { 0 } }
 
         break
     }
 
     fillField(matrixField, n)
+
+    matrixPrint(matrixPlayer)
 
     while (isPlay) {
         print("Введите команду: o или f ")
@@ -104,31 +112,25 @@ fun main() {
         when (command) {
             "o" -> {
                 print("Введите строку: ")
-                val x = readln().toInt()
+                val x = readln().toIntOrNull()
                 print("Введите столбец: ")
-                val y = readln().toInt()
+                val y = readln().toIntOrNull()
 
-                if (x !in 0..size-1 || y !in 0..size-1) {
+                if (x == null || y == null || x !in 0..size - 1 || y !in 0..size - 1) {
                     continue
                 }
 
                 if (matrixPlayer[x][y] == 'F' || matrixPlayer[x][y] == 'f') {
                     println("Сначала снимите флаг")
                     continue
-                }
-
-                else if (matrixPlayer[x][y] != '-') {
+                } else if (matrixPlayer[x][y] != '-') {
                     println("Введите координаты снова")
                     continue
-                }
-
-                else if (matrixField[x][y] == -1) {
+                } else if (matrixField[x][y] == -1) {
                     println("Вы проиграли")
                     matrixPrint(matrixField)
                     isPlay = false
-                }
-
-                else {
+                } else {
                     matrixPlayer[x][y] = matrixField[x][y].digitToChar()
                     matrixPrint(matrixPlayer)
                     openCell++
@@ -139,16 +141,29 @@ fun main() {
                     }
                 }
             }
+
             "f" -> {
                 print("Введите строку: ")
-                val x = readln().toInt()
+                val x = readln().toIntOrNull()
                 print("Введите столбец: ")
-                val y = readln().toInt()
+                val y = readln().toIntOrNull()
 
-                if (x !in 0..size-1 || y !in 0..size-1) {
+                if (x == null || y == null || x !in 0..size - 1 || y !in 0..size - 1) {
                     continue
                 }
+
+                if (matrixPlayer[x][y] == 'F' || matrixPlayer[x][y] == 'f') {
+                    matrixPlayer[x][y] = '-'
+                    matrixPrint(matrixPlayer)
+                } else if (matrixPlayer[x][y] != '-') {
+                    println("Введите координаты снова")
+                    continue
+                } else {
+                    matrixPlayer[x][y] = 'F'
+                    matrixPrint(matrixPlayer)
+                }
             }
+
             else -> {
                 println("Введите команду еще раз")
             }
