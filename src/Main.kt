@@ -56,12 +56,24 @@ fun matrixPrint(matrix: Array<CharArray>) {
     }
 }
 
+fun matrixPrint(matrix: Array<IntArray>) {
+    for (i in 0..matrix.lastIndex) {
+        for (j in 0..matrix.lastIndex) {
+            if (matrix[i][j] == -1) {
+                print("* ")
+            }
+
+            print("${matrix[i][j]} ")
+        }
+    }
+}
+
 fun isWin(size: Int, n: Int, openCell: Int): Boolean {
     return (openCell == (size * size) - n)
 }
 
 fun main() {
-    var isPlay = false
+    var isPlay = true
     var openCell = 0
     var n = 0
     var size = 0
@@ -69,9 +81,9 @@ fun main() {
     var matrixField = Array(size) { IntArray(size) {0} }
 
     while(true) {
-        print("Inter size: ")
+        print("Введите размер ")
         size = readln().toInt()
-        print("Inter count sweeper: ")
+        print("Введите количество мин: ")
         n = readln().toInt()
 
         if (size <= 0 || n <= 0 || n >= (size * size)) {
@@ -86,19 +98,60 @@ fun main() {
 
     fillField(matrixField, n)
 
-    while (!isPlay) {
-        print("Введите строку: ")
-        val x = readln().toInt()
-        print("Введите столбец: ")
-        val y = readln().toInt()
+    while (isPlay) {
+        print("Введите команду: o или f ")
+        val command = readln().trim().lowercase()
+        when (command) {
+            "o" -> {
+                print("Введите строку: ")
+                val x = readln().toInt()
+                print("Введите столбец: ")
+                val y = readln().toInt()
 
-        if (x !in 0..size-1 || y !in 0..size-1) {
-            continue
-        }
+                if (x !in 0..size-1 || y !in 0..size-1) {
+                    continue
+                }
 
-        if (isWin(size, n, openCell)) {
-            isPlay = true
-            println("Поздравляем, вы победили")
+                if (matrixPlayer[x][y] == 'F' || matrixPlayer[x][y] == 'f') {
+                    println("Сначала снимите флаг")
+                    continue
+                }
+
+                else if (matrixPlayer[x][y] != '-') {
+                    println("Введите координаты снова")
+                    continue
+                }
+
+                else if (matrixField[x][y] == -1) {
+                    println("Вы проиграли")
+                    matrixPrint(matrixField)
+                    isPlay = false
+                }
+
+                else {
+                    matrixPlayer[x][y] = matrixField[x][y].digitToChar()
+                    matrixPrint(matrixPlayer)
+                    openCell++
+
+                    if (isWin(size, n, openCell)) {
+                        isPlay = false
+                        println("Поздравляем, вы победили")
+                    }
+                }
+            }
+            "f" -> {
+                print("Введите строку: ")
+                val x = readln().toInt()
+                print("Введите столбец: ")
+                val y = readln().toInt()
+
+                if (x !in 0..size-1 || y !in 0..size-1) {
+                    continue
+                }
+            }
+            else -> {
+                println("Введите команду еще раз")
+            }
         }
     }
 }
