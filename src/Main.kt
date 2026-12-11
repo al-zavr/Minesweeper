@@ -5,6 +5,28 @@ import kotlin.random.Random
 Заполнение поля минами
 Вывод матрицы
  */
+fun openedCells(matrixPlayer: Array<CharArray>, matrixField: Array<IntArray>, x: Int, y: Int): Int {
+    if (x !in 0..matrixPlayer.lastIndex || y !in 0..matrixPlayer.lastIndex) {
+        return 0
+    }
+
+    if (matrixPlayer[x][y] != '-') {
+        return 0
+    }
+
+    matrixPlayer[x][y] = matrixField[x][y].digitToChar()
+    var count = 1
+
+    if (matrixField[x][y] == 0) {
+        for (i in -1..1) {
+            for (j in -1..1) {
+                count += openedCells(matrixPlayer, matrixField, x + i, y + j)
+            }
+        }
+    }
+
+    return count
+}
 
 fun countSweeper(x: Int, y: Int, matrix: Array<IntArray>) {
     if (matrix[x][y] == -1) {
@@ -131,9 +153,8 @@ fun main() {
                     matrixPrint(matrixField)
                     isPlay = false
                 } else {
-                    matrixPlayer[x][y] = matrixField[x][y].digitToChar()
+                    openCell += openedCells(matrixPlayer, matrixField, x, y)
                     matrixPrint(matrixPlayer)
-                    openCell++
 
                     if (isWin(size, n, openCell)) {
                         isPlay = false
